@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Pixel typing acceptance</title>
+<style>
+  body { margin: 0; }
+  canvas { display: block; }
+  input { position: fixed; left: -500px; top: 0; }
+</style>
+<canvas id="screen" width="1024" height="768"></canvas>
+<input aria-label="Fixture receiver" type="text">
+<p id="fixture-state" hidden></p>
+<script>
+  const canvas = document.querySelector('canvas');
+  const input = document.querySelector('input');
+  const state = document.querySelector('#fixture-state');
+  const drawing = canvas.getContext('2d');
+
+  function render() {
+    drawing.fillStyle = '#f4f4f4';
+    drawing.fillRect(0, 0, canvas.width, canvas.height);
+    drawing.fillStyle = '#111';
+    drawing.font = '36px system-ui';
+    drawing.fillText('Owned note fixture', 95, 105);
+    drawing.fillRect(95, 160, 300, 75);
+    drawing.fillStyle = '#fff';
+    drawing.fillText('Edit note', 115, 210);
+    drawing.fillStyle = '#111';
+    if (document.activeElement === input) drawing.fillText('Note field focused', 95, 315);
+    if (input.value) drawing.fillText(input.value, 95, 405);
+    state.textContent = input.value;
+  }
+
+  canvas.addEventListener('click', ({ offsetX, offsetY }) => {
+    if (offsetX >= 95 && offsetX <= 395 && offsetY >= 160 && offsetY <= 235) input.focus();
+    render();
+  });
+  input.addEventListener('focus', render);
+  input.addEventListener('blur', render);
+  input.addEventListener('input', render);
+  render();
+</script>
+</html>

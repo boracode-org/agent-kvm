@@ -1,0 +1,17 @@
+{
+  "arm": "W2b",
+  "baseline_primary": 0.8617388972104715,
+  "arm_primary": 0.45468754101737224,
+  "delta": -0.40705135619309923,
+  "ci_low": -0.5742962833716055,
+  "ci_high": -0.27759369563792613,
+  "apps": 24,
+  "frames": 54,
+  "resamples": 1000,
+  "noise_floor": 0.0,
+  "baseline_repeats": [
+    0.8617388972104715
+  ],
+  "target_precision": 0.7,
+  "verdict": "worse than baseline"
+}

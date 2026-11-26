@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Browser control acceptance</title>
+<style>
+  :root { color-scheme: light dark; font: 1rem/1.5 system-ui, sans-serif; }
+  main { max-width: 38rem; margin: 3rem auto; }
+  label, input, button { display: block; margin: .55rem 0; font: inherit; }
+  input, button { padding: .45rem .65rem; }
+  dialog { padding: 1.2rem 2rem; border-radius: .65rem; }
+</style>
+<main>
+  <h1>Browser control acceptance</h1>
+  <label for="note">Public note</label>
+  <input id="note" type="text" autocomplete="off">
+  <output id="text-state"></output>
+  <button id="open">Open confirmation</button>
+  <button id="background">Confirm</button>
+  <output id="background-state">untouched</output>
+  <output id="modal-state">closed</output>
+  <button id="browser-confirm">Open browser confirmation</button>
+  <output id="browser-state">idle</output>
+  <p><a href="./pixel-control.html">Leave this document</a></p>
+  <dialog id="confirmation" aria-label="Review note">
+    <h2>Review note</h2>
+    <p>Confirm the public note in this owned fixture.</p>
+    <button id="approve">Confirm</button>
+  </dialog>
+</main>
+<script>
+  const byId = (id) => document.getElementById(id);
+  byId('note').addEventListener('input', (event) => {
+    byId('text-state').textContent = event.target.value;
+  });
+  byId('open').addEventListener('click', () => {
+    byId('confirmation').showModal();
+    byId('modal-state').textContent = 'opened';
+  });
+  byId('background').addEventListener('click', () => {
+    byId('background-state').textContent = 'clicked';
+  });
+  byId('approve').addEventListener('click', () => {
+    byId('modal-state').textContent = 'confirmed';
+    byId('confirmation').close();
+  });
+  byId('browser-confirm').addEventListener('click', () => {
+    byId('browser-state').textContent = confirm('Keep this public note?') ? 'accepted' : 'declined';
+  });
+</script>
+</html>

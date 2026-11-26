@@ -1,0 +1,19 @@
+{
+  "name": "agent-kvm",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Let an AI agent see and drive any computer through a KVM or capture card.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "KVM_MCP_TEST_DEPENDENCIES=$PWD node --experimental-test-module-mocks --test apps/kvm/tests/*.test.mjs",
+    "mcp": "node apps/kvm/kvm-mcp.mjs",
+    "smoke": "node apps/kvm/kvm-mcp-smoke.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  }
+}

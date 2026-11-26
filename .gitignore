@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.DS_Store
+*.log
+# Evidence screenshots and captures are never published; boxes-only JSON lives under docs/experiments.
+.agent-tasks/
+.benchmarks/

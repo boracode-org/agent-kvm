@@ -1,0 +1,18 @@
+{
+  "arm": "Z1d",
+  "baseline_primary": 0.8617388972104715,
+  "arm_primary": 0.004303365999147848,
+  "delta": -0.8574355312113237,
+  "ci_low": -0.8966490034415923,
+  "ci_high": -0.8164570896287328,
+  "apps": 24,
+  "frames": 54,
+  "resamples": 2000,
+  "noise_floor": 0.0,
+  "baseline_repeats": [
+    0.8617388972104715
+  ],
+  "target_precision": 0.7,
+  "verdict": "worse than baseline",
+  "leaks": false
+}

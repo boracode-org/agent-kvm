@@ -1,0 +1,10 @@
+# Vision JPEG correct quality=75: ["audit dialog layout six","final pass events two","open one confirm one background zero","outside zero focus zero type zero unknown zero","order pass text not applicable"]
+# Vision JPEG correct quality=50: ["audit dialog layout six","final pass events two","open one confirm one background zero","outside zero focus zero type zero unknown zero","order pass text not applicable"]
+# Vision JPEG wrong quality=75: ["audit dialog layout six","final fail events two","open one confirm zero background one","outside zero focus zero type zero unknown zero","order fail text not applicable"]
+# Vision JPEG wrong quality=50: ["audit dialog layout six","final fail events two","open one confirm zero background one","outside zero focus zero type zero unknown zero","order fail text not applicable"]
+# Vision JPEG typing-six quality=75: ["audit typing layout six","final pass events three","open zero confirm zero background zero","outside zero focus one type two unknown zero","order pass text valid"]
+# Vision JPEG typing-six quality=50: ["audit typing layout six","final pass events three","open zero confirm zero background zero","outside zero focus one type two unknown zero","order pass text valid"]
+# tests 390
+# pass 390
+# fail 0
+# skipped 0

@@ -1,0 +1,18 @@
+{
+  "arm": "W3",
+  "baseline_primary": 0.8617388972104715,
+  "arm_primary": 0.9511274077813526,
+  "delta": 0.08938851057088115,
+  "ci_low": 0.05754363660540596,
+  "ci_high": 0.1249196193937111,
+  "apps": 24,
+  "frames": 54,
+  "resamples": 1000,
+  "noise_floor": 0.0,
+  "baseline_repeats": [
+    0.8617388972104715
+  ],
+  "target_precision": 0.7,
+  "verdict": "upper bound only (leaks), not a win",
+  "leaks": true
+}

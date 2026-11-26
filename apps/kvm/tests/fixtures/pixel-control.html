@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Pixel control acceptance</title>
+<style>body { margin: 0; } canvas { display: block; }</style>
+<canvas id="screen" width="1024" height="768"></canvas>
+<script>
+  const canvas = document.getElementById('screen');
+  const ctx = canvas.getContext('2d');
+  let modal = false;
+  let saved = false;
+  let backgroundClicks = 0;
+  const review = { x: 96, y: 160, w: 240, h: 68 };
+  const background = { x: 96, y: 272, w: 240, h: 68 };
+  const foreground = { x: 480, y: 396, w: 240, h: 68 };
+
+  function text(value, x, y, size = 29, color = '#141a23') {
+    ctx.font = `${size}px system-ui`;
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.fillText(value, x, y);
+  }
+
+  function button({ x, y, w, h }, label) {
+    ctx.fillStyle = '#183d93';
+    ctx.fillRect(x, y, w, h);
+    text(label, x + 20, y + h / 2, 27, '#fff');
+  }
+
+  function render() {
+    ctx.fillStyle = '#edf1f7';
+    ctx.fillRect(0, 0, 1024, 768);
+    text('Device control panel', 96, 91, 36);
+    button(review, 'Review');
+    button(background, 'Confirm');
+    text(backgroundClicks === 0 ? 'Background untouched' : 'Background clicked', 96, 398);
+    text(saved ? 'Decision saved' : 'Decision pending', 96, 474);
+    if (modal) {
+      ctx.fillStyle = '#17202b';
+      ctx.strokeStyle = '#17202b';
+      ctx.strokeRect(410, 245, 490, 300);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(410, 245, 490, 300);
+      text('Review public note', 468, 316, 36);
+      button(foreground, 'Confirm');
+    }
+  }
+
+  function inside(point, box) {
+    return point.x >= box.x && point.x < box.x + box.w && point.y >= box.y && point.y < box.y + box.h;
+  }
+
+  canvas.addEventListener('click', (event) => {
+    const point = { x: event.offsetX, y: event.offsetY };
+    if (inside(point, background)) backgroundClicks++;
+    if (modal && inside(point, foreground)) {
+      modal = false;
+      saved = true;
+    } else if (!modal && inside(point, review)) {
+      modal = true;
+    }
+    render();
+  });
+  render();
+</script>
+</html>

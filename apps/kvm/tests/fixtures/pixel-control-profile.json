@@ -1,0 +1,17 @@
+{
+  "url": "./pixel-control.html",
+  "steps": [
+    {
+      "anchor": "Device control panel",
+      "target": "Review",
+      "expect": "Review public note"
+    },
+    {
+      "anchor": "Review public note",
+      "target": "Confirm",
+      "region": [0.4, 0.32, 0.88, 0.72],
+      "expect": "Decision saved",
+      "retain": "Background untouched"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "url": "./browser-control.html",
+  "steps": [
+    {
+      "action": "click",
+      "target": { "role": "button", "label": "Open browser confirmation", "modal": null },
+      "confirmation": { "message": "Some other confirmation", "accept": true },
+      "expect": { "selector": "#browser-state", "text": "accepted" }
+    }
+  ]
+}

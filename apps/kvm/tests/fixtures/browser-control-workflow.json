@@ -1,0 +1,27 @@
+{
+  "url": "./browser-control.html",
+  "steps": [
+    {
+      "action": "type",
+      "target": { "role": "textbox", "label": "Public note", "modal": null },
+      "text": "Public KVM workflow proof",
+      "expect": { "selector": "#text-state", "text": "Public KVM workflow proof" }
+    },
+    {
+      "action": "click",
+      "target": { "role": "button", "label": "Open confirmation", "modal": null },
+      "expect": { "selector": "#modal-state", "text": "opened" }
+    },
+    {
+      "action": "click",
+      "target": { "role": "button", "label": "Confirm", "modal": "Review note" },
+      "expect": { "selector": "#modal-state", "text": "confirmed" }
+    },
+    {
+      "action": "click",
+      "target": { "role": "button", "label": "Open browser confirmation", "modal": null },
+      "confirmation": { "message": "Keep this public note?", "accept": true },
+      "expect": { "selector": "#browser-state", "text": "accepted" }
+    }
+  ]
+}

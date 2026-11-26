@@ -1,0 +1,56 @@
+{
+  "passed": true,
+  "settings": {
+    "residentOcr": true,
+    "warmSamples": 0
+  },
+  "checks": [
+    "Unauthenticated and foreign-origin requests were refused",
+    "The physical raster and first visual target passed preflight"
+  ],
+  "physical": {
+    "outcome": "verified",
+    "wrongActions": null,
+    "windowEnds": "2026-11-22T17:53:01Z",
+    "expectedSteps": 2,
+    "profileSha256": "21a926f774070aefbd9841b45802cc00e90e3fc9981dd3fce5ad25ba4e360f38",
+    "preflight": {
+      "width": 1920,
+      "height": 1080,
+      "sha256": "2880f43b2f258e6b5ff3377e041baed41c1a693b223bb847be11106cbc62ce61"
+    },
+    "steps": [
+      {
+        "step": 1,
+        "action": "click",
+        "before": "ddc48be4adc0ad936dde383ea4a84c00ef9c323367b731dac8aec4987e13c0b5",
+        "after": "f527ebf361896a45ed3b6f0d599be2c86be1d46af8eee2027d0dfb5a25e27717",
+        "resultCaptures": 2,
+        "clickFrames": {
+          "beforeMove": "ddc48be4adc0ad936dde383ea4a84c00ef9c323367b731dac8aec4987e13c0b5",
+          "beforePress": "2edba7f6e04c62e72cae92814f3b24c5a3467bc9590b2ddaf463ee841e964972"
+        },
+        "observeMs": 226,
+        "dispatchMs": 437,
+        "resultMs": 313,
+        "verifiedMs": 976
+      },
+      {
+        "step": 2,
+        "action": "click",
+        "before": "c070d2d5b540155808b35f20deafd8eea9e97af981e15b15538da5a33f8acd1f",
+        "after": "72704f8a580ec87be660c89af1c018524c0a9c5d20b3e1fd56a3a58cf7e98211",
+        "resultCaptures": 2,
+        "clickFrames": {
+          "beforeMove": "f0818f7e72ba0fd04f9c38208b22a22e2695d7ed01dc0dcad5de15950c03dbf6",
+          "beforePress": "da4370ede10a6d7b9d0b16bd1e2ab834da4b1b23796c13356bcfa08c7f83ac09"
+        },
+        "observeMs": 171,
+        "dispatchMs": 411,
+        "resultMs": 326,
+        "verifiedMs": 908
+      }
+    ],
+    "clientMs": 1932
+  }
+}

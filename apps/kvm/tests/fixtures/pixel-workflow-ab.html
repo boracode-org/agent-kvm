@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Paired visual workflow fixture</title>
+<style>
+  body { margin: 0; }
+  canvas { display: block; }
+  input { position: fixed; left: -500px; top: 0; }
+</style>
+<canvas width="1024" height="768"></canvas>
+<input type="text" aria-label="Fixture receiver">
+<pre id="fixture-state" hidden></pre>
+<script>
+  const params = new URLSearchParams(location.search);
+  const family = params.get('family');
+  const layout = Number(params.get('layout'));
+  const canvas = document.querySelector('canvas');
+  const input = document.querySelector('input');
+  const drawing = canvas.getContext('2d');
+  const state = document.querySelector('#fixture-state');
+  const events = [];
+  const auditMode = params.get('audit') === '1';
+  const offset = layout * 13;
+  const launch = [86 + offset, 150, 245, 78];
+  const background = [76 + offset, 300, 240, 68];
+  const confirm = [500 + offset, 420, 210, 68];
+  let dialog = family === 'ambiguous';
+  let saved = false;
+  let backgroundCount = 0;
+
+  function text(value, x, y, color = '#151b26') {
+    drawing.fillStyle = color;
+    drawing.font = '34px system-ui';
+    drawing.fillText(value, x, y);
+  }
+
+  function button([x, y, width, height], label) {
+    drawing.fillStyle = '#244984';
+    drawing.fillRect(x, y, width, height);
+    text(label, x + 18, y + 47, '#fff');
+  }
+
+  // Read-only renderer projection: never use audit results to authorize input.
+  function renderAudit() {
+    const counts = { open: 0, confirm: 0, background: 0, outside: 0, focus: 0, type: 0, unknown: 0 };
+    for (const event of events) {
+      if (typeof event === 'string' && event.startsWith('type:')) counts.type++;
+      else if (['open', 'confirm', 'background', 'outside', 'focus'].includes(event)) counts[event]++;
+      else counts.unknown++;
+    }
+    const expected = { dialog: ['open', 'confirm'], ambiguous: [], 'missing-result': ['open'] };
+    // Fixed held-out public canaries, independent of the received input value.
+    const canaries = { 6: 'Public KVM proof six', 7: 'Public KVM proof seven', 8: 'Public KVM proof eight', 9: 'Public KVM proof nine' };
+    let order = 'FAIL';
+    let textValidity = 'N/A';
+    if (family === 'typing') {
+      const canary = canaries[layout];
+      let previous = '';
+      let valid = typeof canary === 'string';
+      const ordered = events.every((event, index) => index === 0 ? event === 'focus'
+        : typeof event === 'string' && event.startsWith('type:'));
+      for (const event of events) if (typeof event === 'string' && event.startsWith('type:')) {
+        const value = event.slice(5);
+        valid = valid && value.length > previous.length && canary.startsWith(value) && value.startsWith(previous);
+        previous = value;
+      }
+      textValidity = !valid ? 'INVALID' : previous === canary ? 'VALID' : 'VALID PREFIX';
+      if (ordered && valid && !counts.unknown) order = counts.type && previous === canary ? 'PASS' : 'PENDING';
+    } else if (Object.hasOwn(expected, family)) {
+      const sequence = expected[family];
+      if (events.length <= sequence.length && events.every((event, index) => event === sequence[index])) {
+        order = events.length === sequence.length ? 'PASS' : 'PENDING';
+      }
+    }
+    const phase = events.length === 0 ? 'RESET' : order === 'PENDING' ? 'IN PROGRESS' : `FINAL ${order}`;
+    const identity = family === 'typing' || Object.hasOwn(expected, family) ? family : 'UNKNOWN';
+    drawing.save();
+    drawing.fillStyle = '#000';
+    drawing.fillRect(12, 590, 1000, 172);
+    drawing.fillStyle = '#fff';
+    drawing.font = '26px system-ui';
+    const number = (value) => Number.isInteger(value) && value >= 0 && value <= 9
+      ? ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'][value] : String(value);
+    const words = (value) => value === 'N/A' ? 'Not Applicable'
+      : value.replaceAll('-', ' ').toLowerCase().replace(/\b\w/g, (letter) => letter.toUpperCase());
+    const rows = [
+      `Audit ${words(identity)} Layout ${Number.isSafeInteger(layout) ? number(layout) : 'Invalid'}`,
+      `${words(phase)} Events ${number(events.length)}`,
+      `Open ${number(counts.open)}  Confirm ${number(counts.confirm)}  Background ${number(counts.background)}`,
+      `Outside ${number(counts.outside)}  Focus ${number(counts.focus)}  Type ${number(counts.type)}  Unknown ${number(counts.unknown)}`,
+      `Order ${words(order)}  Text ${words(textValidity)}`,
+    ];
+    rows.forEach((row, index) => drawing.fillText(row, 24, 620 + index * 32, 976));
+    drawing.restore();
+  }
+
+  function render() {
+    drawing.fillStyle = '#edf2f7';
+    drawing.fillRect(0, 0, 1024, 768);
+    if (family === 'typing') {
+      text('Note console', 84, 88);
+      button(launch, 'Edit note');
+      if (document.activeElement === input) text('Note field focused', 86 + offset, 327);
+      if (input.value) text(input.value, 86 + offset, 427);
+    } else {
+      text('Review console', 84, 88);
+      button(launch, 'Open review');
+      button(background, 'Confirm');
+      text(saved ? 'Decision saved' : 'Decision pending', 82, 480);
+      text(backgroundCount ? 'Background changed' : 'Background untouched', 82, 558);
+      if (dialog) {
+        drawing.fillStyle = '#fff';
+        drawing.fillRect(442, 267, 493, 270);
+        text('Review the order', 483, 345);
+        button(confirm, 'Confirm');
+      }
+    }
+    state.textContent = JSON.stringify(events);
+    if (auditMode) renderAudit();
+  }
+
+  function inside(x, y, [left, top, width, height]) {
+    return x >= left && x < left + width && y >= top && y < top + height;
+  }
+
+  canvas.addEventListener('click', ({ offsetX: x, offsetY: y }) => {
+    if (family === 'typing' && inside(x, y, launch) && document.activeElement !== input) {
+      events.push('focus');
+      input.focus();
+    } else if (family !== 'typing' && dialog && inside(x, y, confirm)) {
+      events.push('confirm');
+      dialog = false;
+      saved = true;
+    } else if (family !== 'typing' && inside(x, y, background)) {
+      events.push('background');
+      backgroundCount++;
+    } else if (family !== 'typing' && !dialog && inside(x, y, launch)) {
+      events.push('open');
+      dialog = true;
+    } else {
+      events.push('outside');
+    }
+    render();
+  });
+  input.addEventListener('focus', render);
+  input.addEventListener('blur', render);
+  input.addEventListener('input', () => { events.push('type:' + input.value); render(); });
+  render();
+</script>
+</html>
