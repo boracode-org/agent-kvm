@@ -4,6 +4,10 @@ __pycache__/
 node_modules/
 .DS_Store
 *.log
+# Python environments (any name starting with .venv), and the compiled OCR helper. Neither is ever committed.
+.venv*
+venv/
+apps/kvm/bin/
 # Evidence screenshots and captures are never published; boxes-only JSON lives under docs/experiments.
 .agent-tasks/
 .benchmarks/

@@ -1,0 +1,21 @@
+# What the Python tests need. The server itself needs only Node.
+#
+#   python3 -m pip install -r requirements-dev.txt
+#   python3 -m pytest -q -p no:cacheprovider scripts/ui_eval companion/tests
+#
+# These five are every third-party package the test suite needs on a clean machine. That is measured, not assumed:
+#   - a tool walks the imports of all 63 test files and of every repository module they reach, and
+#   - the suite is then run in an empty environment with only this file, which is the final judge.
+# The walk alone was not enough: rescore.py imports scikit-learn inside a function, which looks optional, but two tests
+# call that function unconditionally and fail without it (found 2026-11-28, the fourth clean run). A test fails if this
+# file and the walk's top-level imports ever disagree.
+#
+# The other heavy detector dependencies (torch, transformers, opencv and the rest) are imported only on paths the tests
+# do not take, or behind a skip, and are not listed.
+#
+# The versions are the ones the suite was last run with (2026-11-28). A newer release of any of them is expected to work.
+numpy==2.3.5
+Pillow==12.2.0
+pytest==9.0.2
+scipy==1.17.1
+scikit-learn==1.8.0
