@@ -18,6 +18,19 @@ Primary metric: recall at precision 0.70 or better, content area (5 to 92 percen
 | W2b | extrapolation, α 1.5 | 0.455 | worse |
 | W3 | soup, mean of the three fold models | 0.951 | upper bound only: each fold model saw the other folds' test frames |
 
+## Existing GUI detectors, untrained on our frames (T-2618)
+
+Weights pinned and hash-checked (UI-DETR-1 at revision 0f0dda5, RF-DETR Medium, resolution 1600; GPA-GUI-Detector at d04be6b, YOLO, imgsz 1280), run on the same three folds' test frames. Roles are ignored by the scorer. Content area, 54 frames:
+
+| Model | most it finds (recall at its lowest threshold) | precision there | primary metric |
+|---|---|---|---|
+| UI-DETR-1 | 0.516 | 0.139 | 0.0 |
+| GPA-GUI-Detector | 0.431 | 0.105 | 0.0 |
+| our start weights θ0 | 0.380 | 0.066 | 0.027 |
+| our fine-tuned folds | 0.944 | 0.170 | 0.862 |
+
+Neither existing model reaches precision 0.70 at any threshold, so both score 0 on the primary metric. That is partly unfair to them: they box every UI element (text, images, icons) while our labels cover four control roles, so their extra boxes count as false. Recall is the fair comparison, and there the fine-tune finds 0.944 of our controls against 0.52 at most for the best existing detector. Box conventions also differ (an icon box versus the whole button), which IoU 0.5 punishes; that is untested.
+
 ## What it means
 
 - The gain comes from fine-tuning on real frames: 0.027 before, 0.862 after.

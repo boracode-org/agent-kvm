@@ -1,13 +1,17 @@
-# Build the Apple Vision OCR helper used by kvm-read.py.
+# Build the Apple Vision OCR helper, and run the tests. This is the public tree's Makefile.
 #
-# The binary is machine-specific and is NOT committed; `kvm-read.py` builds it
-# on first use if it is missing. Requires the macOS command line tools only —
-# no network access and no downloads.
+# The helper is a small Swift program, `kvm-ocr.swift`, that reads text from an image with Apple's Vision framework.
+# The compiled binary is machine-specific and is never committed. Building needs the Xcode command line tools
+# (`xcode-select --install`) and nothing from the network.
+#
+#   make            build apps/kvm/bin/kvm-ocr
+#   make check      build it, then run the whole Node suite and prove the helper runs
+#   make clean      remove the build output
 
 BIN := bin/kvm-ocr
 SRC := kvm-ocr.swift
 
-.PHONY: all clean check
+.PHONY: all check clean
 
 all: $(BIN)
 
@@ -16,17 +20,11 @@ $(BIN): $(SRC)
 	swiftc -O -framework Vision -framework CoreGraphics -framework ImageIO \
 		-o $(BIN) $(SRC)
 
+# `npm test` is the one definition of the test command (it sets the flag Node needs for module mocks and the
+# dependency path for the server tests). `check` calls it instead of repeating it, so the two can never drift.
 check: $(BIN)
-	@node --test tests/*.test.mjs
-	@python3 tests/read-no-text.test.py
 	@./$(BIN) --help >/dev/null && echo "kvm-ocr builds and runs"
-
-.PHONY: native-ux native-ux-check
-native-ux:
-	xcrun swift build -c release --package-path native-ux --scratch-path bin/native-ux-build
-
-native-ux-check:
-	xcrun swift test --package-path native-ux --scratch-path bin/native-ux-build
+	@npm test
 
 clean:
 	rm -rf bin

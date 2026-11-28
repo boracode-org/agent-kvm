@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" role="img" aria-label="agent-kvm: let an AI agent see and drive any computer through a KVM" font-family="IBM Plex Sans, -apple-system, Helvetica Neue, Arial, sans-serif">
+  <!-- GitHub social card, 1280x640. Same tile, colours and type as the Boracode site. Laid out from measured text widths, not by eye:
+       python3 -m scripts.release.text_width docs/assets/social-card.svg  must report 0 overflowing, with the brand font installed and with
+       system fallbacks. Every number is from docs/experiments/2026-11-26-finetune-and-weight-edit/RESULTS.md and the measured latencies.
+       Source of truth: docs/assets/social-card.svg; the PNG is generated from it. -->
+  <defs>
+    <pattern id="weave" width="28" height="18" patternUnits="userSpaceOnUse">
+      <path d="M0 9h28M14 0v18" stroke="#1D1B18" stroke-width="1" opacity="0.06"/>
+    </pattern>
+    <!-- the product mark, drawn once and reused -->
+    <g id="mark">
+      <g fill="none" stroke="#FBF9F6" stroke-width="18" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M49 104V71a20 20 0 0 1 20-20h118a20 20 0 0 1 20 20v102"/>
+        <path d="M49 205h70"/>
+      </g>
+      <rect x="78" y="94" width="100" height="52" rx="14" fill="#E2542C"/>
+      <g transform="translate(142 132) rotate(-40)">
+        <path d="M0 0v76l19-19 13 31 15-7-13-30h28z" fill="#FCDC04" stroke="#FBF9F6" stroke-width="10" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </defs>
+
+  <rect width="1280" height="640" fill="#FBF9F6"/>
+  <rect width="1280" height="640" fill="url(#weave)"/>
+  <rect x="2" y="2" width="1276" height="636" rx="28" fill="none" stroke="#E6DED2" stroke-width="4"/>
+
+  <!-- the product mark on an ink tile -->
+  <rect x="96" y="96" width="240" height="240" rx="54" fill="#1D1B18"/>
+  <use href="#mark" transform="translate(112 112) scale(0.765625)"/>
+
+  <!-- name and one sentence -->
+  <text x="392" y="206" font-size="104" font-weight="700" fill="#1D1B18">agent-kvm</text>
+  <text x="394" y="258" font-size="30" fill="#1D1B18">An AI agent that sees and drives</text>
+  <text x="394" y="298" font-size="30" fill="#1D1B18">a computer through a KVM.</text>
+  <text x="394" y="338" font-size="26" fill="#6B645B">Pixels in, keyboard and mouse out.</text>
+
+  <!-- three measured numbers, one tile each -->
+  <rect x="96" y="400" width="352" height="132" rx="18" fill="#FFFFFF" stroke="#E6DED2" stroke-width="2"/>
+  <text x="124" y="460" font-size="46" font-weight="600" fill="#B8431B">0.862</text>
+  <text x="124" y="502" font-size="20" fill="#6B645B">recall at precision 0.70</text>
+
+  <rect x="464" y="400" width="352" height="132" rx="18" fill="#FFFFFF" stroke="#E6DED2" stroke-width="2"/>
+  <text x="492" y="460" font-size="46" font-weight="600" fill="#B8431B">~120 ms</text>
+  <text x="492" y="502" font-size="20" fill="#6B645B">per screen frame, warm</text>
+
+  <rect x="832" y="400" width="352" height="132" rx="18" fill="#FFFFFF" stroke="#E6DED2" stroke-width="2"/>
+  <text x="860" y="460" font-size="46" font-weight="600" fill="#B8431B">0.4%</text>
+  <text x="860" y="502" font-size="20" fill="#6B645B">a random weight edit</text>
+
+  <text x="96" y="590" font-size="22" fill="#9A6B18">Boracode Lab · github.com/boracode-org/agent-kvm · Apache-2.0</text>
+</svg>
