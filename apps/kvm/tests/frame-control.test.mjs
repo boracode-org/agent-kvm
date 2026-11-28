@@ -4,7 +4,8 @@ import { EventEmitter } from 'node:events';
 import { Writable } from 'node:stream';
 import test from 'node:test';
 import tls from 'node:tls';
-import { KvmClient, KvmSocket } from '../lib/client.mjs';
+import { KvmSocket } from '../lib/client.mjs';
+import { testClient } from './fixtures/kvm-client.mjs';
 
 const jpeg = Buffer.from('ffd8ffe000040102ffc0000b080438078001011100ffd9', 'hex');
 const hash = createHash('sha256').update(jpeg).digest('hex');
@@ -13,7 +14,7 @@ test('cancelling a capture destroys the pending TLS demand socket before any sna
   const { captureFrame } = await import('../lib/frame-control.mjs');
   const caller = new AbortController();
   const reason = new Error('desktop window expired while opening video');
-  const client = new KvmClient({ cachedOnly: true });
+  const client = testClient();
   client.token = 'fixture-token';
   const socket = new EventEmitter();
   socket.destroy = t.mock.fn(() => socket.emit('close'));
@@ -32,7 +33,7 @@ test('cancelling a capture destroys the pending TLS demand socket before any sna
 });
 
 test('a pre-aborted demand open cannot start TLS or connect to the appliance', async (t) => {
-  const client = new KvmClient({ cachedOnly: true });
+  const client = testClient();
   const reason = new Error('already cancelled');
   t.mock.method(client, 'connect', () => assert.fail('must not connect'));
   t.mock.method(tls, 'connect', () => assert.fail('must not open a socket'));
@@ -40,7 +41,7 @@ test('a pre-aborted demand open cannot start TLS or connect to the appliance', a
 });
 
 test('an upgraded demand socket stays open after the handshake signal is retired', async (t) => {
-  const client = new KvmClient({ cachedOnly: true });
+  const client = testClient();
   client.token = 'fixture-token';
   const socket = new EventEmitter();
   socket.destroy = t.mock.fn();

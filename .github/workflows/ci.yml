@@ -34,7 +34,13 @@ jobs:
         run: make -C apps/kvm
 
       - name: Server and device tests (fake devices, no KVM)
-        run: npm test
+        # KVM_DIR points the tests at an empty folder. A test that reads the real ~/.kvm passes on a machine that has
+        # pinned a KVM and fails here; this is how the first run of this workflow failed (2026-11-28).
+        env:
+          KVM_DIR: ${{ runner.temp }}/no-kvm-config
+        run: |
+          mkdir -m 700 "$KVM_DIR"
+          npm test
 
       - name: Detector tool tests
         run: python3 -m pytest -q -p no:cacheprovider scripts/ui_eval companion/tests

@@ -4,9 +4,10 @@ import { PassThrough } from 'node:stream';
 import https from 'node:https';
 import test from 'node:test';
 import { KvmClient } from '../lib/client.mjs';
+import { testClient } from './fixtures/kvm-client.mjs';
 
 test('an expired cached-only session cannot trigger automatic login', async (t) => {
-  const client = new KvmClient({ cachedOnly: true });
+  const client = testClient();
   client.token = 'fixture-token';
   const login = t.mock.method(client, 'login', async () => {
     throw new Error('unexpected automatic login');
@@ -47,8 +48,12 @@ test('ensureSession refreshes a missing session with an unattended login, never 
   assert.equal(client.token, 'fresh-token');
 });
 
+// Clients come from fixtures/kvm-client.mjs, which always supplies a pin lookup. Without one the client reads the real
+// ~/.kvm/cert.pin, so the two ensureSession tests below passed only on a machine that had pinned a KVM and failed on a
+// clean one with KVM_CERT_UNPINNED (GitHub CI, 2026-11-28). Pinning itself is tested in tls-pin-policy.test.mjs.
+
 test('ensureSession reuses a working cached session and does not log in', async (t) => {
-  const client = new KvmClient({ cachedOnly: true });
+  const client = testClient();
   t.mock.method(client, 'connect', async () => ({ reused: true }));
   const login = t.mock.method(client, 'login', async () => assert.fail('must not log in'));
   assert.deepEqual(await client.ensureSession(), { reused: true });
@@ -56,20 +61,22 @@ test('ensureSession reuses a working cached session and does not log in', async 
 });
 
 test('ensureSession surfaces a real credential or network failure instead of hiding it', async (t) => {
-  const client = new KvmClient({ cachedOnly: true });
+  const client = testClient();
   t.mock.method(client, 'connect', async () => { throw Object.assign(new Error('connect EHOSTUNREACH'), { code: 'EHOSTUNREACH' }); });
   const login = t.mock.method(client, 'login', async () => assert.fail('must not mask a network failure'));
   await assert.rejects(client.ensureSession(), /EHOSTUNREACH/);
   assert.equal(login.mock.callCount(), 0);
 });
 
+// The rule that no test reads the real ~/.kvm is enforced for the whole suite by no-real-kvm-config.test.mjs.
+
 test('a cached-only login without the unattended flag is still refused', async () => {
-  const client = new KvmClient({ cachedOnly: true });
+  const client = testClient();
   await assert.rejects(client.login(), { code: 'KVM_SESSION_UNAVAILABLE' });
 });
 
 test('video subscribes to the shared H.264 stream with the cached session', async (t) => {
-  const client = new KvmClient({ cachedOnly: true });
+  const client = testClient();
   client.token = 'fixture-token';
   const stream = new EventEmitter();
   stream.statusCode = 200;
@@ -86,7 +93,7 @@ test('video subscribes to the shared H.264 stream with the cached session', asyn
 });
 
 function videoFixture(t, statuses, { type = 'video/h264', onResponse } = {}) {
-  const client = new KvmClient({ cachedOnly: true });
+  const client = testClient();
   client.token = 'fixture-token';
   const responses = [];
   t.mock.method(client, 'connect', async () => assert.fail('unexpected authentication'));
@@ -130,7 +137,7 @@ test('H.264 startup retries are bounded', async (t) => {
 });
 
 test('aborting before H.264 response headers preserves the signal reason without retry', async (t) => {
-  const client = new KvmClient({ cachedOnly: true });
+  const client = testClient();
   client.token = 'fixture-token';
   const controller = new AbortController();
   const reason = new Error('startup cancelled before headers');

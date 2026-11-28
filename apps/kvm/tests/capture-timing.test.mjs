@@ -4,14 +4,14 @@ import fs from 'node:fs';
 import https from 'node:https';
 import vm from 'node:vm';
 import test from 'node:test';
-import { KvmClient } from '../lib/client.mjs';
+import { testClient } from './fixtures/kvm-client.mjs';
 
 const jpeg = Buffer.from([255, 216, 255, 192, 0, 8, 8, 0, 2, 0, 3, 0, 255, 217]);
 const names = ['grab-begin', 'encode-begin', 'encode-end', 'send'];
 const headers = (values) => Object.fromEntries(values.map((v, i) => [`x-ustreamer-${names[i]}-timestamp`, v]));
 
 test('opt-in capture timing, header controls and unchanged failure/default semantics', async (t) => {
-  const client = new KvmClient({ cachedOnly: true });
+  const client = testClient();
   client.token = 'fixture-token';
   let extra = headers(['10', '10.1', '10.2', '10.3']);
   let raw;

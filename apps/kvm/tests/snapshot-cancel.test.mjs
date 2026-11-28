@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
 import https from 'node:https';
 import test from 'node:test';
-import { KvmClient } from '../lib/client.mjs';
+import { testClient } from './fixtures/kvm-client.mjs';
 
 test('snapshot forwards abort to HTTPS and settles when an in-flight JPEG is cancelled', async (t) => {
-  const client = new KvmClient({ cachedOnly: true });
+  const client = testClient();
   client.token = 'fixture-token';
   const controller = new AbortController();
   const reason = new Error('desktop window expired');
@@ -34,7 +34,7 @@ test('snapshot forwards abort to HTTPS and settles when an in-flight JPEG is can
 
 for (const event of ['error', 'aborted', 'close']) {
   test(`snapshot handles response ${event} without hanging or unhandled errors`, async (t) => {
-    const client = new KvmClient({ cachedOnly: true });
+    const client = testClient();
     client.token = 'fixture-token';
     t.mock.method(https, 'request', (_url, _options, onResponse) => {
       const req = new EventEmitter();
@@ -52,7 +52,7 @@ for (const event of ['error', 'aborted', 'close']) {
 }
 
 test('snapshot aborts retry pacing without issuing another request', async (t) => {
-  const client = new KvmClient({ cachedOnly: true });
+  const client = testClient();
   const controller = new AbortController();
   const api = t.mock.method(client, 'api', async () => {
     setImmediate(() => controller.abort(new Error('cancel retry')));
@@ -63,7 +63,7 @@ test('snapshot aborts retry pacing without issuing another request', async (t) =
 });
 
 test('a pre-aborted snapshot cannot connect or request', async (t) => {
-  const client = new KvmClient({ cachedOnly: true });
+  const client = testClient();
   const connect = t.mock.method(client, 'connect', async () => assert.fail('must not connect'));
   const request = t.mock.method(https, 'request', () => assert.fail('must not request'));
   await assert.rejects(client.snapshot({ signal: AbortSignal.abort(new Error('already cancelled')) }), /already cancelled/);
@@ -73,7 +73,7 @@ test('a pre-aborted snapshot cannot connect or request', async (t) => {
 
 for (const phase of ['connect', 'login']) {
   test(`snapshot cancellation propagates through ${phase}`, async (t) => {
-    const client = new KvmClient();
+    const client = testClient({ cachedOnly: false });
     const controller = new AbortController();
     const reason = new Error('cancel authentication');
     if (phase === 'login') {
