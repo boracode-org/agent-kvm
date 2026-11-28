@@ -32,7 +32,13 @@ jobs:
 
       - name: Install the Python test tools
         # A clean runner has no pytest; the first run of this workflow failed here (2026-11-28).
-        run: python3 -m pip install --disable-pip-version-check -r requirements-dev.txt
+        # Hardened, because a pull request can edit these files and this step runs with a token in the environment:
+        # --only-binary :all: refuses every source distribution, so no package's build script runs on the runner;
+        # --no-deps installs exactly the lock file and nothing through another package's metadata. The lock names all
+        # eleven packages, the five the tests need and the six those depend on; it is generated, never typed.
+        # The command is a block scalar: ":all:" reads as a mapping indicator in a plain scalar.
+        run: |
+          python3 -m pip install --disable-pip-version-check --only-binary :all: --no-deps -r requirements-dev.lock
 
       - name: Build the OCR helper
         run: make -C apps/kvm
@@ -55,17 +61,9 @@ jobs:
       - name: No private strings in the tree
         # The private repository builds this tree with an allow-list and a scrub before publishing. This is the check on
         # the public side, so a file added here by hand is held to the same rule.
-        # Installed environments are excluded: they hold third-party code whose documentation quotes private addresses as
-        # examples (pip's vendored requests, scipy's references). A runner has none; a local run may have a .venv.
+        # The script scans only what git tracks, so nothing a change adds can take itself out of the scan by its name or
+        # its folder, and installed environments (untracked) are not scanned. Its docstring says why, and what came before.
+        # The self-test runs first: it proves the scan still catches each kind of private string before it is trusted.
         run: |
-          EXCLUDES="--exclude-dir=.git --exclude-dir=node_modules --exclude-dir=.venv --exclude-dir=.venv-* --exclude-dir=venv"
-          SOURCES="--include=*.mjs --include=*.js --include=*.ts --include=*.py --include=*.md --include=*.json --include=*.yml --include=*.swift"
-          if grep -rnIE $EXCLUDES $SOURCES \
-               '(^|[^0-9.])(10\.[0-9]{1,3}|192\.168|172\.(1[6-9]|2[0-9]|3[01]))\.[0-9]{1,3}\.[0-9]{1,3}' .; then
-            echo "::error::A private LAN address is in the tree"
-            exit 1
-          fi
-          if grep -rnIE $EXCLUDES $SOURCES '/(Users|home)/[a-z][a-z0-9._-]+' .; then
-            echo "::error::A home directory path is in the tree"
-            exit 1
-          fi
+          python3 scripts/check-no-private-strings.py --self-test
+          python3 scripts/check-no-private-strings.py
